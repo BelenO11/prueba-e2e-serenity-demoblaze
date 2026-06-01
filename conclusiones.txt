@@ -1,0 +1,70 @@
+CONCLUSIONES - EJERCICIO 1: PRUEBA E2E AUTOMATIZADA CON SERENITY BDD
+
+URL: https://www.demoblaze.com/
+
+HALLAZGOS TÉCNICOS:
+
+1. MANEJO DE ALERTAS NATIVAS DEL NAVEGADOR:
+   Al agregar un producto al carrito, el sitio muestra una alerta nativa del navegador window.alert
+   con el mensaje Product added. Esto requiere manejo explícito con WebDriver, ert.accept
+   ya que Serenity por sí solo no cierra estas alertas automáticamente.
+
+2. CARGA ASÍNCRONA DE PRODUCTOS:
+   La página principal carga los productos de forma asíncrona a través de peticiones a la API
+   de DemoBlaze. Es necesario implementar esperas explícitas antes de intentar interactuar
+   con los elementos del catálogo para evitar errores de element not found.
+
+3. ESTRUCTURA DEL CARRITO:
+   El carrito de compras se actualiza dinámicamente sin recargar la página. Al navegar a
+   la vista del carrito, es fundamental esperar la carga completa del DOM antes de contar
+   los ítems tabla #tbodyid.
+
+4. FORMULARIO DE COMPRA MODAL:
+   El formulario Place Order e presenta como un modal de Bootstrap. No hay validaciones
+   de frontend en los campos acepta cualquier valor, lo que podría ser un hallazgo de
+   calidad en la aplicació
+
+5. CONFIRMACIÓN DE COMPRA:
+   La confirmación se muestra con SweetAlert. El mensaje
+   Thank you for your purchase parece en el div sweet-alert y contiene el número
+   de orden y el monto total.
+
+HALLAZGOS DE CALIDAD:
+
+1. El carrito no persiste entre sesiones sin autenticación. Si el usuario
+   no ha iniciado sesión, los productos agregados se pierden al recargar la página.
+
+2. No hay validación en el formulario de compra: acepta tarjetas de crédito
+   con formatos inválidos, nombres vacíos y fechas sin validar.
+
+3. No existe un mecanismo de límite de cantidad por producto; se puede agregar
+   el mismo artículo múltiples veces sin restricción.
+
+4. La página no cuenta con manejo de errores visible cuando el servidor de
+   API está caído.
+
+DECISIONES DE DISEÑO EN LA AUTOMATIZACIÓN:
+
+1. Se utilizó el patrón Page Object Model, ra mantener la separación entre la lógica
+   de negocio  la interacción con el DOM. Esto facilita el mantenimiento
+   ante cambios en la UI.
+
+2. Se implementó BDD con Gherkin en español para mayor legibilidad por parte de stakeholders
+   no técnicos.
+
+3. Se configuró Serenity para tomar screenshots en cada paso, generando evidencia visual
+   automática en el reporte HTML.
+
+4. El uso de WebDriverManager elimina la necesidad de gestionar manualmente el ChromeDriver,
+   lo que hace el proyecto más portable entre entornos.
+
+CONCLUSIÓN GENERAL:
+
+La automatización E2E del flujo de compra en DemoBlaze fue implementada exitosamente usando
+Serenity BDD con Cucumber. El flujo cubre todos los pasos requeridos: agregar dos productos,
+visualizar el carrito, completar el formulario y finalizar la compra. Los principales retos
+fueron el manejo de alertas nativas y la sincronización con cargas asíncronas, ambos
+resueltos mediante esperas explícitas y manejo de WebDriver Alert API.
+
+El reporte generado por Serenity proporciona visibilidad clara del estado de cada paso,
+con evidencia visual screenshots que facilita la identificación de fallas.
